@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Taskflow — Task Manager</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Background grid -->
+    <div class="bg-grid"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-mark">TF</span>
+        <span class="logo-text">Taskflow</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-label">Views</p>
+        <button class="nav-btn active" data-filter="status" data-value="all">
+          <span class="nav-icon">◈</span> All Tasks
+          <span class="nav-count" id="count-all">0</span>
+        </button>
+        <button class="nav-btn" data-filter="status" data-value="todo">
+          <span class="nav-icon">○</span> To Do
+          <span class="nav-count" id="count-todo">0</span>
+        </button>
+        <button class="nav-btn" data-filter="status" data-value="in-progress">
+          <span class="nav-icon">◑</span> In Progress
+          <span class="nav-count" id="count-inprogress">0</span>
+        </button>
+        <button class="nav-btn" data-filter="status" data-value="done">
+          <span class="nav-icon">●</span> Completed
+          <span class="nav-count" id="count-done">0</span>
+        </button>
+
+        <p class="nav-label" style="margin-top: 2rem">Priority</p>
+        <button class="nav-btn" data-filter="priority" data-value="high">
+          <span class="priority-dot high"></span> High
+        </button>
+        <button class="nav-btn" data-filter="priority" data-value="medium">
+          <span class="priority-dot medium"></span> Medium
+        </button>
+        <button class="nav-btn" data-filter="priority" data-value="low">
+          <span class="priority-dot low"></span> Low
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="progress-ring-wrap">
+          <svg viewBox="0 0 60 60" class="progress-ring">
+            <circle cx="30" cy="30" r="24" class="ring-bg" />
+            <circle
+              cx="30"
+              cy="30"
+              r="24"
+              class="ring-fill"
+              id="progress-circle"
+            />
+          </svg>
+          <span class="progress-pct" id="progress-pct">0%</span>
+        </div>
+        <p class="progress-label">Tasks completed</p>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+      <!-- Top bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="page-title">All Tasks</h1>
+          <span class="page-sub" id="page-sub">Showing all tasks</span>
+        </div>
+        <div class="topbar-right">
+          <div class="search-wrap">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              class="search-icon"
+            >
+              <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+            </svg>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Search tasks..."
+              class="search-input"
+            />
+          </div>
+          <button class="btn-add" id="btn-add-task">
+            <span>+</span> New Task
+          </button>
+        </div>
+      </header>
+
+      <!-- Sort/View bar -->
+      <div class="toolbar">
+        <div class="sort-wrap">
+          <label class="sort-label">Sort by</label>
+          <select id="sort-select" class="sort-select">
+            <option value="createdAt-desc">Newest first</option>
+            <option value="createdAt-asc">Oldest first</option>
+            <option value="priority-desc">Priority (High→Low)</option>
+            <option value="dueDate-asc">Due date</option>
+            <option value="title-asc">Title A–Z</option>
+          </select>
+        </div>
+        <div class="view-toggle">
+          <button class="view-btn active" id="view-list" title="List view">
+            ☰
+          </button>
+          <button class="view-btn" id="view-grid" title="Grid view">⊞</button>
+        </div>
+      </div>
+
+      <!-- Task board -->
+      <div class="task-board" id="task-board">
+        <div class="empty-state" id="empty-state" style="display: none">
+          <div class="empty-icon">◈</div>
+          <p class="empty-title">No tasks here</p>
+          <p class="empty-sub">Add a new task to get started</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="modal-overlay">
+      <div class="modal" id="task-modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-title">New Task</h2>
+          <button class="modal-close" id="modal-close">✕</button>
+        </div>
+        <form id="task-form" class="task-form">
+          <input type="hidden" id="task-id" />
+
+          <div class="form-group">
+            <label class="form-label">Task Title *</label>
+            <input
+              type="text"
+              id="task-title"
+              class="form-input"
+              placeholder="What needs to be done?"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea
+              id="task-desc"
+              class="form-textarea"
+              placeholder="Add more details..."
+              rows="3"
+            ></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Priority</label>
+              <select id="task-priority" class="form-select">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select id="task-category" class="form-select">
+                <option value="general">General</option>
+                <option value="work">Work</option>
+                <option value="personal">Personal</option>
+                <option value="health">Health</option>
+                <option value="learning">Learning</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Due Date</label>
+            <input type="date" id="task-due" class="form-input" />
+          </div>
+
+          <div class="form-group" id="status-group" style="display: none">
+            <label class="form-label">Status</label>
+            <select id="task-status" class="form-select">
+              <option value="todo">To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" id="btn-cancel">
+              Cancel
+            </button>
+            <button type="submit" class="btn-save" id="btn-save">
+              Create Task
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
